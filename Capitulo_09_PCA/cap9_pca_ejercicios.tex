@@ -1,0 +1,88 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 9}} \\[0.1cm]
+{\large \textit{Análisis de Componentes Principales (PCA)}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+PCA es quizás el algoritmo de álgebra lineal más elegante aplicado a los datos empíricos. Resuelve los siguientes problemas para cimentar la intuición sobre la varianza y los valores propios.
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: La Importancia del Centrado}
+El primer paso indispensable del algoritmo PCA es calcular la media de las características (columnas) y restarla, asegurando que los datos tengan media cero.
+\begin{enumerate}
+    \item[a)] Si olvidamos centrar los datos y aplicamos PCA directamente usando la matriz $X^T X$, ¿qué dirección geométrica (aproximadamente) tenderá a dominar el primer componente principal? (Piensa en un cluster de datos ubicado muy lejos del origen de coordenadas).
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: Varianza Retenida}
+Supongamos que aplicamos PCA a un dataset de imágenes de alta resolución (10,000 dimensiones) y obtenemos los valores propios $\lambda_1, \lambda_2, \dots, \lambda_{10000}$. 
+Descubrimos que la suma de todos los valores propios es $100.0$.
+Además, $\lambda_1 = 40.0$, $\lambda_2 = 25.0$, y $\lambda_3 = 15.0$.
+
+\begin{enumerate}
+    \item[a)] ¿Cuál es el significado conceptual de la suma de todos los valores propios en relación a la matriz de covarianza de los datos originales?
+    \item[b)] Si proyectamos nuestro dataset usando solamente los primeros 2 componentes principales, ¿qué porcentaje de la varianza total de los datos hemos logrado retener?
+    \item[c)] ¿Cuántos componentes principales debemos retener si nuestro objetivo estricto es capturar al menos el 80\% de la información (varianza) del dataset original?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: Geometría de Reconstrucción}
+Asume un dataset original $X \in \mathbb{R}^{N \times D}$. Tras PCA, obtenemos el subespacio proyectado $Z \in \mathbb{R}^{N \times K}$ usando la matriz de proyección $U_K \in \mathbb{R}^{D \times K}$ (donde $K < D$).
+
+\begin{enumerate}
+    \item[a)] Escribe la ecuación analítica para ``reconstruir'' o devolver los puntos $Z$ al espacio dimensional original (creando $\tilde{X}$). (Supón que los datos originales $X$ ya estaban centrados).
+    \item[b)] Si $K = D$, ¿cuál sería el valor del error de reconstrucción $||X - \tilde{X}||^2$? ¿Por qué?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 4: Scikit-Learn e Interpretación}
+Escribe un pequeño bloque de código en Python demostrando cómo usar la librería estándar de la industria `scikit-learn` para ajustar PCA a un dataset `X`, pidiéndole específicamente que retenga el 95\% de la varianza automáticamente sin adivinar el número de componentes.
+
+\begin{lstlisting}[language=Python]
+from sklearn.decomposition import PCA
+import numpy as np
+
+def aplicar_pca_95(X: np.ndarray) -> np.ndarray:
+    """
+    Retorna el dataset proyectado reteniendo 95% de la varianza.
+    """
+    # Escribe el codigo aqui (son 2 o 3 lineas)
+    
+    return None
+\end{lstlisting}
+
+\end{document}

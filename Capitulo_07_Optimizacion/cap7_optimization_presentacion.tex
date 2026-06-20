@@ -1,0 +1,113 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: Optimización]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 7: Optimización Continua}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{¿Por qué Optimización en Machine Learning?}
+El corazón algorítmico del aprendizaje es \textbf{encontrar el mínimo} de una función de pérdida (Loss Function).
+\vspace{0.3cm}
+\begin{itemize}
+    \item Si tuviéramos modelos muy simples (ej. Regresión Lineal), podríamos encontrar el mínimo exacto igualando la derivada a cero.
+    \item En modelos complejos (Redes Neuronales de miles de millones de parámetros), la función no tiene una solución analítica cerrada.
+    \item Por ello, recurrimos a la \textbf{Optimización Continua e Iterativa}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[7.1] Descenso del Gradiente (Gradient Descent)}
+Si estás con los ojos vendados en una montaña y quieres llegar al valle más profundo, ¿qué haces? Sientes la pendiente bajo tus pies y das un paso hacia abajo.
+
+\begin{block}{Regla de actualización}
+\[ \theta_{t+1} = \theta_t - \alpha \nabla f(\theta_t) \]
+Donde $\theta$ son los parámetros, $\nabla f(\theta)$ es el gradiente (pendiente) y $\alpha$ es la \textbf{Tasa de Aprendizaje} (Learning Rate) que dicta el tamaño del paso.
+\end{block}
+
+\textbf{Peligros:} 
+1) Pasos muy pequeños ($\alpha \to 0$): Tardamos una eternidad en llegar. \\
+2) Pasos muy grandes: Saltamos el valle y nos vamos al infinito (divergencia). \\
+3) Mínimos locales: Quedarnos atrapados en un bache que no es el valle más profundo.
+\end{frame}
+
+\begin{frame}
+\frametitle{[7.2] Optimización Restringida: Multiplicadores de Lagrange}
+A veces queremos minimizar algo, pero con reglas. ``Encuentra el punto más bajo en esta montaña, \textbf{pero sin salirte de este sendero circular}''.
+\vspace{0.3cm}
+
+Minimizar $f(x)$ sujeto a $g(x) = 0$.
+
+\begin{exampleblock}{La genialidad de Lagrange}
+La idea geométrica clave es que, en el punto óptimo restringido, las líneas de contorno de la función objetivo $f(x)$ y la restricción $g(x)$ \textbf{deben ser tangentes}. Si fueran cruzadas, podríamos deslizarnos por el sendero para seguir bajando. Por tanto, sus gradientes son paralelos: $\nabla f(x) = \lambda \nabla g(x)$.
+\end{exampleblock}
+Esto es vital en modelos como \textbf{Support Vector Machines (SVMs)}.
+\end{frame}
+
+\begin{frame}
+\frametitle{[7.3] Optimización Convexa}
+\begin{itemize}
+    \item \textbf{Problema Convexo:} Una función en forma de ``tazón'' perfecto. Cualquier línea que conecte dos puntos de la curva está por encima de la curva.
+    \item \textbf{Superpoder:} Si encuentras un mínimo local en un problema convexo, la matemática garantiza que es el \textbf{Mínimo Global}. ¡No hay falsos valles!
+\end{itemize}
+\vspace{0.5cm}
+Modelos convexos: Regresión Lineal, Regresión Logística, SVM.\\
+Modelos NO convexos: Redes Neuronales Profundas (tienen paisajes fractales con millones de mínimos locales, aunque sorprendentemente, Descenso del Gradiente Estocástico (SGD) logra encontrar valles muy buenos empíricamente).
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: Optimizadores Modernos (Adam)}
+En la vida real no usamos Descenso del Gradiente básico, sino versiones que tienen ``momentum'' (inercia) para no quedarse atrapados y cruzar pequeños baches.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\small, keywordstyle=\color{myblue}]
+import torch
+
+# Modelo trivial y dataset
+w = torch.tensor([5.0], requires_grad=True)
+optimizador = torch.optim.Adam([w], lr=0.1)
+
+for paso in range(100):
+    optimizador.zero_grad() # Limpiar gradientes anteriores
+    loss = (w - 2.0)**2     # Funcion convexa simple con minimo en w=2
+    loss.backward()         # Calcular gradientes
+    optimizador.step()      # Mover el parametro (Descenso!)
+
+print(f"w optimizado: {w.item():.4f}") # Deberia ser ~ 2.0
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 7}
+\begin{itemize}
+    \item La optimización es el motor que hace que el modelo \textbf{aprenda}.
+    \item \textbf{Descenso del Gradiente Estocástico (SGD)} y sus variantes (Adam, RMSProp) dominan la industria.
+    \item En Deep Learning operamos casi siempre en regímenes no-convexos, pero los métodos inspirados en la optimización convexa funcionan sorprendentemente bien.
+    \item Con esto terminamos la segunda mitad de los bloques matemáticos puros. ¡Estamos listos para ensamblar los algoritmos clásicos!
+\end{itemize}
+\end{frame}
+
+\end{document}

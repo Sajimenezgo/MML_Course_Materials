@@ -1,0 +1,114 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: Probabilidad]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 6: Probabilidad y Distribuciones}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{¿Por qué Probabilidad en Machine Learning?}
+El mundo real no es determinista, está lleno de incertidumbre y ruido.
+\vspace{0.3cm}
+\begin{itemize}
+    \item Si un clasificador predice ``Gato'', no queremos un simple Sí/No. Queremos que diga: \textbf{``Estoy 95\% seguro de que es un Gato''}.
+    \item La \textbf{Teoría de Probabilidad} nos da el marco matemático riguroso para cuantificar esa incertidumbre.
+\end{itemize}
+\begin{alertblock}{Mensaje Clave}
+En ML moderno, el aprendizaje se ve como un proceso de \textbf{Inferencia Probabilística}. Entrenar un modelo es literalmente encontrar la distribución de probabilidad de los parámetros que mejor explica los datos observados.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[6.3] Regla de Bayes (El Corazón de la Inferencia)}
+Las dos reglas fundamentales de la probabilidad son la regla de la suma (probabilidad marginal) y la regla del producto (probabilidad conjunta). De ellas nace el Teorema de Bayes:
+
+\[ p(\theta \mid x) = \frac{p(x \mid \theta) p(\theta)}{p(x)} \]
+
+\begin{itemize}
+    \item $p(\theta)$: \textbf{Prior} (Lo que creíamos de los parámetros antes de ver la data).
+    \item $p(x \mid \theta)$: \textbf{Likelihood} o Verosimilitud (Qué tan probable es ver esta data si los parámetros fueran $\theta$).
+    \item $p(\theta \mid x)$: \textbf{Posterior} (Nuestra creencia actualizada tras ver los datos).
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[6.3] Ejemplo Numérico Trivial: Bayes}
+\textbf{Paso a Paso numérico:}
+\begin{exampleblock}{Test de Enfermedad Rara}
+- Prior: La enfermedad afecta al 1\% de la población ($P(E) = 0.01$). \\
+- Likelihood: El test detecta la enfermedad con 90\% de precisión ($P(T \mid E) = 0.9$). \\
+- Falso Positivo: Si estás sano, el test falla un 9\% de las veces ($P(T \mid S) = 0.09$). \\
+Si el test da Positivo, ¿cuál es la probabilidad real de estar enfermo?
+\[ P(E \mid T) = \frac{0.009}{0.009 + 0.0891} = \frac{0.009}{0.0981} \approx 9.1\% \]
+¡Aunque el test tiene 90\% de precisión, solo hay un 9.1\% de probabilidad de estar enfermo!
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[6.5] La Distribución Gaussiana (Normal)}
+La distribución continua más importante en Machine Learning es la Gaussiana unidimensional y multivariada.
+
+Para un vector $x \in \mathbb{R}^D$:
+\[ \mathcal{N}(x \mid \mu, \Sigma) = \frac{1}{(2\pi)^{D/2} |\Sigma|^{1/2}} \exp \left( -\frac{1}{2} (x - \mu)^T \Sigma^{-1} (x - \mu) \right) \]
+
+\textbf{Geometría:} $\mu$ dicta el centro (esperanza). $\Sigma$ (matriz de covarianza) dicta la forma de la ``campana''. Si $\Sigma$ es diagonal, la campana está alineada a los ejes.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: Evaluando Densidades Gaussianas}
+En Python podemos calcular la Función de Densidad de Probabilidad (PDF) de una Gaussiana.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import numpy as np
+from scipy.stats import multivariate_normal
+
+def evaluate_gaussian(x: np.ndarray, mu: np.ndarray, cov: np.ndarray) -> float:
+    """Evalua la densidad de probabilidad de un vector x."""
+    # Usamos scipy para evitar programar la inversa y el determinante a mano
+    dist = multivariate_normal(mean=mu, cov=cov)
+    return dist.pdf(x)
+
+# Un punto x en 2D
+x = np.array([0.5, -0.2])
+mu = np.array([0.0, 0.0]) # Centro en el origen
+cov = np.eye(2) # Matriz Identidad (Distribucion esferica)
+
+prob_density = evaluate_gaussian(x, mu, cov)
+print(f''Densidad de probabilidad en x: {prob_density:.4f}")
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 6}
+\begin{itemize}
+    \item La \textbf{Probabilidad} nos permite modelar el ruido de manera principista.
+    \item El \textbf{Teorema de Bayes} es la receta matemática para actualizar nuestro modelo a medida que recolectamos más datos.
+    \item La \textbf{Gaussiana Multivariada} es la base estructural de algoritmos avanzados como GMMs (Gaussian Mixture Models) y Redes Neuronales Bayesianas.
+\end{itemize}
+\end{frame}
+
+\end{document}

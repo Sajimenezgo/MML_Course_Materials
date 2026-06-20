@@ -1,0 +1,137 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: Descomposiciones]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 4: Descomposiciones de Matrices}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{¿Por qué Descomponer Matrices en Machine Learning?}
+¿Cómo logran algoritmos como Netflix recomendar miles de películas a millones de usuarios en milisegundos? Reduciendo la dimensionalidad.\\
+\vspace{0.3cm}
+\begin{itemize}
+    \item Una matriz es como un acorde de música muy complejo.
+    \item La \textbf{Descomposición} es el acto de separar ese acorde en sus notas puras fundamentales (sus autovectores y valores singulares).
+\end{itemize}
+\begin{alertblock}{Mensaje Clave}
+En ML, rara vez trabajamos con los datos crudos originales. Descomponemos las matrices de datos para encontrar sus ``componentes principales'', eliminar el ruido y comprimir la información reteniendo solo lo esencial (ej. SVD en PCA).
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[4.1] Determinante y Traza}
+El \textbf{Determinante} $\det(A)$ mide cómo una transformación lineal escala el ``volumen'' del espacio.
+\begin{itemize}
+    \item Si $\det(A) = 0$, la matriz colapsa el espacio. La matriz no tiene inversa.
+\end{itemize}
+
+\textbf{Paso a Paso numérico (Traza y Determinante):}
+\begin{exampleblock}{Calculando propiedades de una matriz $2 \times 2$}
+Sea $A = \begin{bmatrix} 3 & 1 \\ 2 & 4 \end{bmatrix}$. \\
+- $\det(A) = (3)(4) - (1)(2) = 12 - 2 = 10$ (El espacio crece 10 veces). \\
+- $\operatorname{tr}(A) = 3 + 4 = 7$.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[4.1] Determinante y Traza (Cont.)}
+\begin{block}{Propiedad mágica de la Traza en ML}
+Es invariante ante permutaciones cíclicas: $\operatorname{tr}(ABC) = \operatorname{tr}(BCA) = \operatorname{tr}(CAB)$. Esto simplifica drásticamente el cálculo de gradientes.
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{[4.2] Autovalores y Autovectores (Eigen)}
+Si multiplicamos una matriz $A$ por un vector cualquiera $x$, el vector resultante $Ax$ cambiará de tamaño y de dirección.
+
+\textbf{Definición:} Un \textbf{Autovector} (Eigenvector) es aquel vector especial $v$ cuya dirección \textit{no cambia} cuando se le aplica la matriz $A$. Solo se estira o se encoge por un factor llamado \textbf{Autovalor} (Eigenvalue) $\lambda$.
+\[ Av = \lambda v \]
+
+\begin{exampleblock}{Ejemplo de Autovectores en el Mundo Real}
+En el algoritmo PageRank original de Google, toda la web es una matriz inmensa. Las importancias de las páginas web son exactamente el autovector correspondiente al autovalor $\lambda=1$ de esa matriz.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[4.5] Descomposición en Valores Singulares (SVD)}
+No todas las matrices son cuadradas ni todas pueden diagonalizarse (Eigen). Pero el \textbf{SVD} es universal. Toda matriz real $A \in \mathbb{R}^{m \times n}$ se puede factorizar como:
+\[ A = U \Sigma V^T \]
+
+\begin{itemize}
+    \item $U$: Matriz ortogonal de vectores singulares izquierdos (ejes del espacio de salida).
+    \item $\Sigma$: Matriz diagonal con los valores singulares (qué tanto importa cada eje).
+    \item $V^T$: Matriz ortogonal de vectores singulares derechos (ejes del espacio de entrada).
+\end{itemize}
+
+\textbf{Intuición Visual:} SVD descompone cualquier transformación geométrica en tres pasos simples: una rotación ($V^T$), un escalado puro ($\Sigma$) y otra rotación ($U$).
+\end{frame}
+
+\begin{frame}
+\frametitle{[4.6] Aproximación de Rango Reducido}
+El teorema de Eckart-Young-Mirsky dice que si tomamos el SVD, pero solo conservamos los $k$ valores singulares más grandes de $\Sigma$ (y tiramos el resto asumiendo que es ruido), obtenemos la mejor aproximación posible de rango $k$ de la matriz original.
+
+\begin{alertblock}{Aplicación Directa}
+Esto es lo que hace la compresión de imágenes JPG. Descompone la imagen, guarda los componentes más ``importantes'' (baja frecuencia) y tira el resto. Visualmente se ve casi idéntica, pero ocupa un $10\%$ de la memoria.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: Eigen vs SVD en Python (Type Hints)}
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import numpy as np
+
+def compute_svd(A: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Calcula SVD para comprimir informacion.
+    Retorna (U, Sigma, V_T).
+    """
+    U, S_vals, V_T = np.linalg.svd(A, full_matrices=False)
+    # Reconstruimos la matriz Sigma completa para visualizarla
+    Sigma = np.diag(S_vals)
+    return U, Sigma, V_T
+
+# Data toy de 3 usuarios x 2 peliculas
+datos_netflix = np.array([[5.0, 4.0], [1.0, 1.0], [5.0, 5.0]])
+U, Sigma, V_T = compute_svd(datos_netflix)
+
+# El valor singular mas grande dominara la varianza de la data
+print(''Valores Singulares:``, np.diag(Sigma))
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 4}
+\begin{itemize}
+    \item Los \textbf{Autovectores} revelan los ejes de rotación inherentes de una matriz.
+    \item \textbf{SVD} es la ''navaja suiza`` del Álgebra Lineal: funciona para cualquier matriz y nos dice qué dimensiones de la data importan realmente.
+    \item Estas descomposiciones son operaciones costosas computacionalmente ($O(n^3)$), por lo que las librerías como PyTorch y JAX las calculan mediante iteraciones de aproximación en GPU.
+    \item \textbf{Próximo paso:} Dejaremos el Álgebra Lineal y pasaremos a optimizar funciones. Abordaremos el \textbf{Cálculo Vectorial} (Capítulo 5) para descubrir cómo las redes neuronales ''aprenden" mediante gradientes.
+\end{itemize}
+\end{frame}
+
+\end{document}

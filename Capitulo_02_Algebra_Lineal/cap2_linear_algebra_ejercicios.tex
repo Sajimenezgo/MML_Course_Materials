@@ -1,0 +1,90 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=3cm,bottom=3cm}
+\usepackage{hyperref}
+
+\title{Cuaderno de Ejercicios: Capítulo 2 - Álgebra Lineal}
+\author{Curso de Matemáticas para Machine Learning}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Introducción}
+Este cuaderno contiene ejercicios adaptados del libro \textit{Mathematics for Machine Learning}. Su objetivo es afianzar los conceptos fundamentales de vectores, matrices, sistemas de ecuaciones lineales e independencia lineal, estableciendo siempre la conexión con aplicaciones prácticas en Machine Learning.
+
+\section{Ejercicios Propuestos}
+
+\subsection*{Ejercicio 1: Multiplicación de Matrices y Redes Neuronales}
+Considera una capa oculta de una red neuronal simple que realiza la transformación afín $z = Wx + b$, donde $x \in \mathbb{R}^3$ es el vector de entrada, $W \in \mathbb{R}^{2 \times 3}$ es la matriz de pesos, y $b \in \mathbb{R}^2$ es el sesgo (*bias*).
+Dadas:
+\[ W = \begin{bmatrix} 0.5 & -0.2 & 0.1 \\ 0.0 & 0.8 & -0.5 \end{bmatrix}, \quad x = \begin{bmatrix} 2 \\ 1 \\ -1 \end{bmatrix}, \quad b = \begin{bmatrix} 0.1 \\ -0.1 \end{bmatrix} \]
+Calcule analíticamente el vector resultante $z$. ¿Cuál es la dimensionalidad del vector $z$ y qué representa en el contexto de ML?
+
+\subsection*{Ejercicio 2: Sistemas de Ecuaciones e Inversibilidad}
+Suponga que está diseñando un modelo simple para predecir precios de casas basado en dos características (features). Tras formular el problema, llega al siguiente sistema de ecuaciones normales $(X^T X) \theta = X^T y$:
+\[ \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix} \begin{bmatrix} \theta_1 \\ \theta_2 \end{bmatrix} = \begin{bmatrix} 10 \\ 5 \end{bmatrix} \]
+1. Intente calcular la inversa de la matriz de coeficientes $A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$. ¿Qué sucede?
+2. Explique qué significa este resultado para los datos originales (las características). ¿Cómo se relaciona esto con el concepto de independencia lineal?
+
+\subsection*{Ejercicio 3: Independencia Lineal y Rango}
+Dado el conjunto de vectores en $\mathbb{R}^3$:
+\[ v_1 = \begin{bmatrix} 1 \\ 0 \\ 1 \end{bmatrix}, \quad v_2 = \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}, \quad v_3 = \begin{bmatrix} 2 \\ -1 \\ 1 \end{bmatrix} \]
+1. Determine si el conjunto $\{v_1, v_2, v_3\}$ es linealmente independiente.
+2. Si formamos una matriz $X$ cuyas columnas son estos vectores, ¿cuál es el rango de $X$? Si $X$ fuera tu dataset, ¿cuántas características realmente aportan información única?
+
+\subsection*{Ejercicio 4: Transformaciones Lineales en Computer Vision}
+En procesamiento de imágenes (Computer Vision), rotar una imagen 2D consiste en aplicar una matriz de rotación a los vectores de coordenadas de sus píxeles. La matriz de rotación por un ángulo $\theta$ en sentido antihorario es:
+\[ R_\theta = \begin{bmatrix} \cos(\theta) & -\sin(\theta) \\ \sin(\theta) & \cos(\theta) \end{bmatrix} \]
+Considere un píxel o punto característico (*keypoint*) ubicado en $p = \begin{bmatrix} 2 \\ 0 \end{bmatrix}$. Aplique una rotación de $90^\circ$ ($\pi/2$ radianes) al punto $p$. ¿Cuál es la nueva coordenada? Muestre el cálculo matricial.
+
+\subsection*{Ejercicio 5: Espacio Nulo y Sistemas Subdeterminados}
+En un sistema de recomendación donde tienes más características o factores latentes (incógnitas) que datos observados (ecuaciones), te enfrentas a un sistema subdeterminado $Ax = b$, por ejemplo:
+\[ \begin{bmatrix} 1 & 1 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 5 \end{bmatrix} \]
+Encuentra la solución general al sistema, expresándola en términos de variables libres. ¿Qué implica matemáticamente tener infinitas soluciones en el contexto de entrenar un modelo predictivo?
+
+\newpage
+\section{Soluciones}
+
+\subsection*{Solución al Ejercicio 1}
+Primero, calculamos el producto $Wx$:
+\[ Wx = \begin{bmatrix} 0.5 & -0.2 & 0.1 \\ 0.0 & 0.8 & -0.5 \end{bmatrix} \begin{bmatrix} 2 \\ 1 \\ -1 \end{bmatrix} = \begin{bmatrix} (0.5)(2) + (-0.2)(1) + (0.1)(-1) \\ (0.0)(2) + (0.8)(1) + (-0.5)(-1) \end{bmatrix} = \begin{bmatrix} 1 - 0.2 - 0.1 \\ 0 + 0.8 + 0.5 \end{bmatrix} = \begin{bmatrix} 0.7 \\ 1.3 \end{bmatrix} \]
+Ahora, sumamos el sesgo $b$:
+\[ z = Wx + b = \begin{bmatrix} 0.7 \\ 1.3 \end{bmatrix} + \begin{bmatrix} 0.1 \\ -0.1 \end{bmatrix} = \begin{bmatrix} 0.8 \\ 1.2 \end{bmatrix} \]
+\textbf{Dimensionalidad y significado:} El vector $z \in \mathbb{R}^2$. En Machine Learning, esto representa cómo la red neuronal ha proyectado los datos originales de un espacio de 3 dimensiones a una representación latente de 2 dimensiones mediante una transformación afín.
+
+\subsection*{Solución al Ejercicio 2}
+1. Calculamos el determinante de $A$:
+\[ \det(A) = (1)(4) - (2)(2) = 4 - 4 = 0 \]
+Dado que el determinante es 0, la matriz $A$ es \textbf{singular} (no invertible). No podemos encontrar una solución única invirtiendo la matriz.
+
+2. \textbf{Significado en ML:} Esto ocurre porque la segunda fila es un múltiplo exacto de la primera (Fila 2 = 2 $\times$ Fila 1). En términos de datos, hay colinealidad perfecta: una característica no aporta información nueva. En regresión lineal, esto requiere aplicar regularización para invertir la matriz de forma estable.
+
+\subsection*{Solución al Ejercicio 3}
+1. Para probar independencia, igualamos una combinación lineal a 0. Observamos que:
+\[ v_3 = \begin{bmatrix} 2 \\ -1 \\ 1 \end{bmatrix} = 2 \begin{bmatrix} 1 \\ 0 \\ 1 \end{bmatrix} - 1 \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} = 2v_1 - v_2 \]
+Como $v_3$ es combinación lineal de $v_1$ y $v_2$, el conjunto es \textbf{linealmente dependiente}.
+
+2. Dado que el tercer vector es dependiente, pero $v_1$ y $v_2$ son independientes, el número máximo de columnas independientes es 2.
+\[ \text{rango}(X) = 2 \]
+\textbf{Significado en ML:} La ``dimensionalidad intrínseca'' es 2. Una característica es redundante, lo cual es el principio detrás de la reducción de dimensionalidad.
+
+\subsection*{Solución al Ejercicio 4}
+Para $\theta = 90^\circ = \pi/2$, sabemos que $\cos(90^\circ) = 0$ y $\sin(90^\circ) = 1$.
+La matriz de rotación es:
+\[ R_{90^\circ} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} \]
+Aplicamos la rotación multiplicando la matriz por el vector $p$:
+\[ p_{rot} = R_{90^\circ} p = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 2 \\ 0 \end{bmatrix} = \begin{bmatrix} (0)(2) + (-1)(0) \\ (1)(2) + (0)(0) \end{bmatrix} = \begin{bmatrix} 0 \\ 2 \end{bmatrix} \]
+\textbf{Significado en ML:} El *keypoint* originalmente en $(2,0)$ se movió a $(0,2)$. Las transformaciones de datos espaciales a través de matrices son vitales en técnicas de *Data Augmentation* para Redes Neuronales Convolucionales (CNNs).
+
+\subsection*{Solución al Ejercicio 5}
+La ecuación $x_1 + x_2 + x_3 = 5$ tiene una infinidad de soluciones. Podemos elegir $x_2$ y $x_3$ como variables libres (por ejemplo, $\alpha$ y $\beta$). Entonces $x_1 = 5 - \alpha - \beta$.
+La solución general es:
+\[ x = \begin{bmatrix} 5 - \alpha - \beta \\ \alpha \\ \beta \end{bmatrix} = \begin{bmatrix} 5 \\ 0 \\ 0 \end{bmatrix} + \alpha \begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix} + \beta \begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix} \]
+Los vectores base del espacio nulo de $A$ son $\begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix}$ y $\begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix}$.
+\textbf{Significado en ML:} Tener infinitas soluciones significa que hay infinitas combinaciones de pesos que darán el mismo resultado (error 0 en el set de entrenamiento). El modelo está *subdeterminado* y sufrirá de sobreajuste severo (Overfitting). Para que el modelo escoja una solución ``razonable'' de entre las infinitas posibles, se debe imponer una restricción adicional a la solución mediante técnicas de *Regularización* (priorizando soluciones con norma pequeña).
+
+\end{document}

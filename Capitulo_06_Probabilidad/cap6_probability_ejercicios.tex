@@ -1,0 +1,88 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 6}} \\[0.1cm]
+{\large \textit{Probabilidad y Distribuciones}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+Resuelve los siguientes ejercicios de probabilidad aplicada. En Machine Learning, ``aprender'' significa observar datos y actualizar nuestra creencia sobre los parámetros de un modelo. Estas reglas probabilísticas son el motor de ese aprendizaje.
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: Independencia y Regla del Producto}
+Sean dos eventos aleatorios $A$ y $B$.
+\begin{enumerate}
+    \item[a)] Escribe la regla general del producto para $P(A, B)$ usando probabilidad condicional.
+    \item[b)] Si los eventos son \textbf{estadísticamente independientes}, ¿cómo se simplifica la fórmula anterior?
+    \item[c)] \textbf{Contexto ML:} El algoritmo ``Naïve Bayes'' asume que todas las características de entrada (ej. las palabras de un texto) son independientes dadas las clases. ¿Por qué crees que se hace esta asunción matemáticamente ``ingenua'' en la práctica?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: Inferencia Bayesiana Práctica}
+Estás diseñando un filtro de SPAM. Tienes las siguientes probabilidades históricas:
+- El 20\% de todos los correos que recibes son SPAM ($P(\text{Spam}) = 0.20$).
+- Si un correo es SPAM, la probabilidad de que contenga la palabra ``Oferta'' es del 80\% ($P(\text{Oferta} \mid \text{Spam}) = 0.80$).
+- Si un correo NO es SPAM (es ``Legítimo''), la probabilidad de que contenga la palabra ``Oferta'' es solo del 5\% ($P(\text{Oferta} \mid \text{Legítimo}) = 0.05$).
+
+\begin{enumerate}
+    \item[a)] Usando el Teorema de Bayes, calcula la probabilidad de que un correo sea SPAM dado que acabas de ver la palabra ``Oferta'' en él: $P(\text{Spam} \mid \text{Oferta})$.
+    \item[b)] Comenta sobre el incremento de la creencia (de 20\% a tu nuevo resultado). ¿El modelo ``aprendió''?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: Geometría de la Gaussiana Multivariada}
+Considera una Gaussiana en 2D con vector de medias $\mu = [0, 0]^T$ y matriz de covarianza $\Sigma = \begin{bmatrix} 1 & 0.8 \\ 0.8 & 1 \end{bmatrix}$.
+\begin{enumerate}
+    \item[a)] ¿La campana Gaussiana resultante será perfectamente circular (esférica) o estará estirada (elíptica)? ¿Por qué?
+    \item[b)] ¿Qué indica el valor $0.8$ en los elementos fuera de la diagonal principal sobre la relación entre las dos variables?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 4: Muestreo Gaussiano en Python (Type Hints)}
+Escribe un script en Python usando NumPy para generar 500 muestras aleatorias de una distribución Gaussiana bivariada centrada en $\mu = [2, 5]^T$ y graficar un *scatter plot* de los puntos.
+
+\begin{lstlisting}[language=Python]
+import numpy as np
+import matplotlib.pyplot as plt
+
+def sample_multivariate_gaussian(mu: np.ndarray, cov: np.ndarray, n_samples: int) -> np.ndarray:
+    """
+    Genera n_samples a partir de una Normal Multivariada.
+    """
+    # Escribe tu codigo aqui
+    pass
+\end{lstlisting}
+
+\end{document}

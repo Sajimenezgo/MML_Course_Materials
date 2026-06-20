@@ -1,0 +1,121 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: Regresión Logística]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 12: Clasificación con Regresión Logística}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{¿Por qué falla la Regresión Lineal para Clasificar?}
+Queremos clasificar si un correo es Spam ($y=1$) o No Spam ($y=0$).
+Si intentamos ajustar una Regresión Lineal ordinaria ($y = \theta^T x$):
+\vspace{0.3cm}
+\begin{itemize}
+    \item La regresión lineal devolverá valores como $y = 3.5$ o $y = -2.1$. ¡Pero las probabilidades deben estar entre 0 y 1!
+    \item Un correo que es ``muy claramente spam'' (lejos en el eje $x$) jalará la línea recta y estropeará el umbral de decisión, causando que correos cercanos sean mal clasificados.
+    \item \textbf{Solución:} Tomar la salida lineal y aplastarla suavemente entre 0 y 1.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[12.1] La Función Sigmoide}
+Para ``aplastar'' el resultado al rango de probabilidades $[0, 1]$, usamos la función logística o \textbf{Sigmoide} ($\sigma$):
+\[ p(y=1 \mid x) = \sigma(\theta^T x) = \frac{1}{1 + \exp(-\theta^T x)} \]
+
+Características de la Sigmoide:
+\begin{itemize}
+    \item Si $\theta^T x = 0$, $p = 0.5$ (Incertidumbre máxima).
+    \item Si $\theta^T x \to \infty$, $p \to 1$.
+    \item Si $\theta^T x \to -\infty$, $p \to 0$.
+\end{itemize}
+Geométricamente, el umbral de decisión donde $p=0.5$ es un \textbf{hiperplano recto}. Por eso, a pesar de usar una curva, la Regresión Logística es un clasificador \textbf{lineal}.
+\end{frame}
+
+\begin{frame}
+\frametitle{[12.2] MLE y la Función de Coste (Cross-Entropy)}
+Ya no podemos usar Error Cuadrático Medio porque la combinación de MSE con la sigmoide crea una superficie de pérdida no convexa (¡muchos valles falsos!).
+
+En su lugar, usamos Máxima Verosimilitud (MLE). Queremos maximizar la probabilidad conjunta de ver las etiquetas correctas de nuestros datos. Al aplicar el logaritmo negativo para minimizar, obtenemos la famosa \textbf{Cross-Entropy Loss (Log-Loss)}:
+\[ \mathcal{L}(\theta) = - \sum_{i=1}^N \left[ y_i \log(p_i) + (1 - y_i) \log(1 - p_i) \right] \]
+donde $p_i = \sigma(\theta^T x_i)$.
+\end{frame}
+
+\begin{frame}
+\frametitle{[12.2] MLE y la Función de Coste (Cont.)}
+\begin{alertblock}{Convexidad Garantizada}
+Esta función de coste es estrictamente convexa. Gradiente Descendente garantiza encontrar el óptimo global.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[12.3] El Gradiente}
+A pesar de la intimidante función Cross-Entropy, su gradiente respecto a los pesos $\theta$ es matemáticamente hermoso y sorprendentemente simple:
+\[ \nabla \mathcal{L}(\theta) = \sum_{i=1}^N (p_i - y_i) x_i \]
+
+Interpretación intuitiva del gradiente:
+\begin{itemize}
+    \item $(p_i - y_i)$ es el \textbf{Error de Predicción}.
+    \item Multiplicamos el vector de características $x_i$ por ese error para saber qué pesos empujar y con qué fuerza.
+    \item Si el modelo ya acierta ($p_i \approx y_i$), el gradiente es 0 y los pesos no se mueven.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: La base de las Redes Neuronales}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import numpy as np
+
+def sigmoide(z):
+    return 1.0 / (1.0 + np.exp(-z))
+
+def gradiente_logistico(X, y, theta):
+    """ Calcula el paso exacto del gradiente """
+    # 1. Forward Pass (Prediccion)
+    z = X @ theta
+    p = sigmoide(z)
+    
+    # 2. Calcular Error
+    error = p - y
+    
+    # 3. Backward Pass (Gradiente)
+    # Equivalente vectorial de sum (p_i - y_i) * x_i
+    gradiente = X.T @ error
+    return gradiente / len(y)
+\end{lstlisting}
+Una red neuronal densa moderna es simplemente capas apiladas de esta misma operación (Matriz $\to$ Sigmoide/ReLU).
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión Final del Libro MML}
+\begin{itemize}
+    \item La \textbf{Regresión Logística} es el puente definitivo entre Probabilidad, Cálculo Vectorial, Optimización y Álgebra Lineal.
+    \item Nos enseña que la elección de la función de coste (Cross-Entropy vs MSE) no es heurística, se deriva directamente de la \textbf{Estadística Bayesiana (MLE)}.
+    \item Este capítulo culmina nuestra travesía matemática: Con este rigor fundacional, todo el ecosistema moderno del \textbf{Deep Learning} no es más que una aplicación a gran escala de los principios vistos aquí.
+\end{itemize}
+\end{frame}
+
+\end{document}

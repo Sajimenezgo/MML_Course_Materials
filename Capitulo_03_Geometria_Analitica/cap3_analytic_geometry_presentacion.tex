@@ -1,0 +1,126 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: Geometría Analítica]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 3: Geometría Analítica}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{¿Por qué Geometría Analítica en Machine Learning?}
+¿Cómo decide un algoritmo si dos imágenes son ``similares'' o cómo encuentra el punto ``más cercano'' a una clasificación? \\
+\vspace{0.3cm}
+\begin{itemize}
+    \item El \textbf{Álgebra Lineal} nos dio los espacios vectoriales (el lienzo).
+    \item La \textbf{Geometría Analítica} nos da la regla para medir distancias y ángulos en ese lienzo.
+\end{itemize}
+\begin{alertblock}{Mensaje Clave}
+Machine Learning se trata fundamentalmente de colocar datos en un espacio vectorial y medir las distancias y ángulos entre ellos. Sin normas y productos internos, los algoritmos como SVM y K-Means no podrían existir.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[3.1] Normas (Midiendo la Longitud)}
+\begin{block}{Definición Formal}
+Una norma $\| \cdot \|$ es una función que asigna a cada vector una longitud estrictamente positiva (excepto para el vector cero) y cumple con la desigualdad triangular: $\|x + y\| \le \|x\| + \|y\|$.
+\end{block}
+\textbf{Intuición Visual:} Imagina una ciudad en cuadrícula. La norma $L_2$ (Euclidiana) mide la distancia ``en línea recta'' (volando). La norma $L_1$ (Manhattan) mide la distancia caminando por las calles cuadradas. \\
+\vspace{0.3cm}
+\textbf{Conexión ML:} Usamos las normas para la \textbf{Regularización}. Las penalizaciones $L_1$ en Regresión Lineal (Lasso) promueven que los pesos del modelo se vuelvan exactamente cero (haciendo selección de variables), mientras que $L_2$ (Ridge) los encoge suavemente de forma esférica.
+\end{frame}
+
+\begin{frame}
+\frametitle{[3.2] Productos Internos (Ángulos y Similitud)}
+\begin{block}{Producto Interno}
+El producto interno $\langle x, y \rangle$ captura la noción geométrica de proyección y similitud entre dos vectores. Relaciona la norma y el ángulo $\theta$:
+\[ \langle x, y \rangle = \|x\| \|y\| \cos(\theta) \]
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{[3.2] Productos Internos (Cont.)}
+\textbf{Paso a Paso numérico:}
+\begin{exampleblock}{Calculando la Similitud (Producto Punto estándar en $\mathbb{R}^n$)}
+Sean $x = [1, 2]^T$ y $y = [3, -1]^T$.
+\[ \langle x, y \rangle = x^T y = (1)(3) + (2)(-1) = 3 - 2 = 1 \]
+Si $\langle x, y \rangle = 0$, los vectores son \textbf{ortogonales} ($\cos(\theta) = 0 \Rightarrow \theta = 90^\circ$). Aquí el ángulo es agudo.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[3.4] Ortogonalidad y Similitud Coseno}
+La \textbf{Similitud Coseno} aísla la dirección de la magnitud:
+\[ \cos(\theta) = \frac{\langle x, y \rangle}{\|x\| \|y\|} \]
+\vspace{0.2cm}
+\begin{alertblock}{Conexión ML Clave}
+En el Procesamiento de Lenguaje Natural (NLP), los documentos largos tienen normas muy grandes y los cortos normas pequeñas. Si comparas textos solo por distancia Euclidiana ($L_2$), los textos largos siempre estarán ``lejos'' de los cortos aunque hablen de lo mismo. Al usar \textbf{Similitud Coseno}, normalizamos por la longitud y comparamos únicamente la \textit{dirección} del significado.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[3.8] Proyecciones Ortogonales}
+Las proyecciones nos permiten descomponer un vector en componentes paralelas y ortogonales respecto a un subespacio (ej. una línea o un plano).
+
+\begin{block}{Proyección sobre una línea}
+La proyección de un vector $x$ sobre la línea generada por el vector $u$ es:
+\[ \pi_u(x) = \frac{\langle x, u \rangle}{\langle u, u \rangle} u \]
+\end{block}
+
+\textbf{Intuición Visual:} Imagina una linterna apuntando desde arriba hacia un plano. La sombra de tu vector sobre ese plano es la \textbf{proyección ortogonal}. Es el punto exacto del plano que está a la \textit{menor distancia posible} de la punta original.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: Calculando la Similitud Coseno (Type Hints)}
+Así calculamos distancias y ángulos profesionalmente en PyTorch para NLP o embeddings:
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import torch
+import torch.nn.functional as F
+
+def cosine_similarity(v1: torch.Tensor, v2: torch.Tensor) -> float:
+    """Calcula la similitud coseno entre dos vectores 1D."""
+    # Usamos la funcion nativa optimizada de PyTorch
+    cos_sim = F.cosine_similarity(v1.unsqueeze(0), v2.unsqueeze(0))
+    return cos_sim.item()
+
+# Ejemplo: Vectores de embeddings de palabras
+palabra_1 = torch.tensor([1.0, 0.5])
+palabra_2 = torch.tensor([2.0, 1.0]) # Misma direccion
+print(f''Similitud: {cosine_similarity(palabra_1, palabra_2):.4f}``) # 1.0000
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 3}
+\begin{itemize}
+    \item La norma nos dice ''qué tan grande es el error''.
+    \item El producto interno nos dice ''qué tan parecidos son dos datos``.
+    \item La proyección ortogonal nos dice ''cuál es la mejor aproximación posible`` de datos de alta dimensión sobre un plano simple (la base del algoritmo PCA y Regresión Lineal).
+    \item \textbf{Próximo paso:} Aprenderemos cómo descomponer matrices (Descomposición SVD y Eigen) para encontrar las verdaderas ''piezas maestras'' ocultas dentro de nuestra data.
+\end{itemize}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,118 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: SVM]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 11: Support Vector Machines (Máquinas de Vectores de Soporte)}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{¿Qué es una SVM?}
+Imagina que tienes dos clases de puntos (Azules y Rojos) en una mesa y quieres separarlos trazando una línea recta.
+Existen infinitas líneas posibles que los separan. ¿Cuál elegimos?
+
+\begin{itemize}
+    \item La mayoría de los algoritmos eligen una línea cualquiera que funcione.
+    \item \textbf{SVM} es obsesivo: Elige la línea que pase exactamente por el medio, dejando el \textbf{mayor margen de seguridad posible} respecto a los puntos más cercanos de ambas clases.
+\end{itemize}
+\vspace{0.5cm}
+
+A estos puntos críticos que tocan el límite de seguridad se les llama \textbf{Vectores de Soporte}.
+\end{frame}
+
+\begin{frame}
+\frametitle{[11.1] Separación con Márgenes Máximos}
+Matemáticamente, la frontera de decisión es un hiperplano definido por $w^T x + b = 0$.
+Queremos que los puntos positivos estén más allá de $+1$ y los negativos más allá de $-1$:
+\[ y_i (w^T x_i + b) \geq 1 \]
+
+El margen (la distancia entre las líneas de $+1$ y $-1$) es exactamente $\frac{2}{||w||}$.
+Por lo tanto, \textbf{maximizar el margen} equivale a \textbf{minimizar $||w||^2$}.
+
+\begin{block}{El Problema Primal de Optimización}
+Minimizar $\frac{1}{2} ||w||^2$ sujeto a las restricciones de clasificación correcta $y_i (w^T x_i + b) \geq 1$.
+¡Esto es un problema clásico de Optimización Restringida (Lagrange), como vimos en el Cap 7!
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{[11.2] La Formulación Dual}
+Aplicando los multiplicadores de Lagrange $\alpha_i$, podemos reformular el problema Primal en el problema Dual. El problema Dual nos revela un secreto espectacular sobre la SVM.
+
+La regla de clasificación final para un nuevo punto de prueba $x_*$ se vuelve:
+\[ f(x_*) = \text{sign} \left( \sum_{i=1}^N \alpha_i y_i (x_i^T x_*) + b \right) \]
+
+\begin{alertblock}{La dependencia exclusiva del Producto Interno}
+Observa la fórmula: Los datos $x$ **solo interactúan a través de productos internos** $(x_i^T x_*)$. Nunca necesitamos operar con los vectores $x$ aisladamente. Este hecho aparentemente trivial es la llave maestra para la revolución no-lineal.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[11.3] El Truco del Kernel (Kernel Trick)}
+¿Qué pasa si los datos azules y rojos están dispuestos como una dona? Ninguna línea recta podrá separarlos en 2D.
+Si mapeamos los datos a 3D (ej. añadiendo $z = x^2 + y^2$), ¡entonces sí podemos cortarlos con un plano recto!
+
+Mapear a dimensiones infinitas computacionalmente explotaría nuestra RAM. 
+Pero gracias a la formulación Dual, solo necesitamos el producto interno en esa dimensión gigante: $\phi(x_i)^T \phi(x_j)$.
+
+\begin{block}{Magia Matemática}
+Una función Kernel $k(x, y)$ calcula ese producto interno infinito **directamente** sin jamás hacer el mapeo explícito.
+Ejemplo del Kernel RBF: $k(x, y) = \exp(-\gamma ||x - y||^2)$.
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: SVM con Kernel RBF}
+Gracias a `scikit-learn`, usar esta bestia matemática es trivial en código.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+from sklearn.svm import SVC
+import numpy as np
+
+# X: Matriz de datos (ej. coordenadas 2D)
+# y: Vector de etiquetas (-1 o 1)
+
+# Usamos el Kernel RBF (Radial Basis Function)
+# C es un parametro de regularizacion (margen suave)
+modelo_svm = SVC(kernel='rbf', C=1.0, gamma='scale')
+modelo_svm.fit(X, y)
+
+# Vectores de Soporte encontrados por la optimizacion
+num_vectores = len(modelo_svm.support_vectors_)
+print(f``El modelo fue definido por solo {num_vectores} puntos criticos.'')
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 11}
+\begin{itemize}
+    \item \textbf{SVM} formula la clasificación como un problema riguroso de maximización de márgenes geométricos.
+    \item La dualidad de Lagrange demuestra que la SVM es un modelo \textbf{disperso}: solo recuerda los pocos datos que están en el borde (Vectores de Soporte).
+    \item El \textbf{Truco del Kernel} permite a la SVM operar como un clasificador altamente no lineal en dimensiones infinitas con el costo computacional de un clasificador lineal.
+\end{itemize}
+\end{frame}
+
+\end{document}

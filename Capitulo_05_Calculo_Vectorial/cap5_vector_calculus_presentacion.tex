@@ -1,0 +1,127 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: Cálculo Vectorial]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 5: Cálculo Vectorial}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{¿Por qué Cálculo Vectorial en Machine Learning?}
+¿Cómo ``aprenden'' mágicamente los modelos? El aprendizaje no es magia, es descenso por una colina matemática.\\
+\vspace{0.3cm}
+\begin{itemize}
+    \item Todo modelo de ML tiene una \textbf{Función de Pérdida} (Loss Function) que evalúa qué tan equivocado está.
+    \item Queremos que ese error sea mínimo.
+    \item El \textbf{Cálculo Vectorial} nos da el ``mapa'' (los gradientes) que le dice al modelo exactamente en qué dirección mover sus billones de parámetros para equivocarse menos.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[5.2] Diferenciación Parcial y Gradientes}
+Cuando nuestra función depende de muchas variables (ej. $f(x,y)$), derivamos respecto a una variable manteniendo las demás constantes.
+
+\begin{block}{El Gradiente $\nabla f$}
+El gradiente es simplemente un vector que agrupa todas las derivadas parciales de una función escalar.
+\[ \nabla f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \]
+\end{block}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{[5.2] Diferenciación Parcial y Gradientes (Cont.)}
+\begin{alertblock}{Mensaje Geométrico Clave}
+El vector gradiente \textbf{siempre apunta en la dirección de máximo ascenso} de la función. Por ende, para minimizar el error, los algoritmos de ML siempre caminan en dirección opuesta: el gradiente negativo ($-\nabla f$).
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[5.3] La Matriz Jacobiana}
+¿Qué pasa si la función no devuelve un solo número, sino un vector? (Ej. una capa de red neuronal que escupe 100 números).
+\begin{itemize}
+    \item Una función $f: \mathbb{R}^n \to \mathbb{R}^m$ tiene $m$ salidas y $n$ entradas.
+    \item Su ``derivada'' es una matriz de $m \times n$ llamada \textbf{Jacobiana} ($J$).
+\end{itemize}
+\[ J = \begin{bmatrix} 
+\frac{\partial f_1}{\partial x_1} & \dots & \frac{\partial f_1}{\partial x_n} \\
+\vdots & \ddots & \vdots \\
+\frac{\partial f_m}{\partial x_1} & \dots & \frac{\partial f_m}{\partial x_n}
+\end{bmatrix} \]
+La Jacobiana describe cómo cambia cada salida si alteramos ligeramente cada entrada. Es el corazón matemático de la transmisión de señales en Deep Learning.
+\end{frame}
+
+\begin{frame}
+\frametitle{[5.6] Regla de la Cadena y Backpropagation}
+Las Redes Neuronales son funciones compuestas gigantes: $f(x) = f_3(f_2(f_1(x)))$.
+Para encontrar el gradiente de la última salida respecto a la primera entrada, multiplicamos las Jacobianas usando la \textbf{Regla de la Cadena multivariada}.
+
+\begin{exampleblock}{Backpropagation (Propagación hacia atrás)}
+En lugar de multiplicar de izquierda a derecha (costoso), \textit{Backpropagation} multiplica las Jacobianas de derecha a izquierda (desde el error hacia los primeros datos). ¡Esto reduce computacionalmente el cálculo de complejidad exponencial a tiempo lineal!
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[5.7] Derivadas de Orden Superior: El Hessiano}
+Si el gradiente (1ra derivada) nos dice la pendiente, la \textbf{Matriz Hessiana} (2da derivada) nos dice la curvatura (qué tan rápido cambia la pendiente).
+
+\[ H_{i,j} = \frac{\partial^2 f}{\partial x_i \partial x_j} \]
+
+\textbf{Aplicación ML:} La matriz Hessiana permite métodos de optimización de segundo orden (como el método de Newton), que toman atajos gigantescos hacia el mínimo porque ``ven'' la forma de tazón de la función. Son muy potentes, pero costosos para redes inmensas.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: Diferenciación Automática (AutoDiff)}
+En ML moderno, casi \textbf{nadie} calcula derivadas a mano. Las librerías construyen grafos computacionales para aplicar la regla de la cadena automáticamente.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import torch
+
+# Definimos una variable de entrada y le decimos a PyTorch que 
+# queremos rastrear sus gradientes
+x = torch.tensor([2.0], requires_grad=True)
+
+# Funcion: f(x) = 3x^2 + 4x
+y = 3 * x**2 + 4 * x
+
+# Magia de Backpropagation: PyTorch calcula df/dx evaluado en x=2
+y.backward()
+
+# La derivada analitica es 6x + 4. En x=2, es 6(2)+4 = 16.
+print(f"El gradiente dy/dx es: {x.grad.item()}") # Output: 16.0
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 5}
+\begin{itemize}
+    \item El \textbf{Gradiente} nos dice hacia dónde movernos para aprender.
+    \item La \textbf{Jacobiana} maneja la transmisión de esos gradientes a través de capas complejas.
+    \item \textbf{Backpropagation} es simplemente la regla de la cadena del cálculo vectorizada y evaluada de forma inversa.
+    \item Hemos completado oficialmente la \textbf{Parte I: Fundamentos Matemáticos}. Ahora tenemos todo el arsenal listo para empezar la \textbf{Parte II: Problemas Centrales de Machine Learning} (Modelos Reales).
+\end{itemize}
+\end{frame}
+
+\end{document}

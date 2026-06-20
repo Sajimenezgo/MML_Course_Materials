@@ -1,0 +1,88 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 8}} \\[0.1cm]
+{\large \textit{Modelos Lineales}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+Este cuaderno consolida el puente entre el rigor matemático y la ingeniería de modelos. La Regresión Lineal nos permite demostrar analíticamente por qué técnicas empíricas como ``Ridge Regularization'' funcionan en la realidad.
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: La Pseudo-inversa (Solución Normal)}
+Considera un dataset minúsculo de dos puntos: $D = \{(1, 2), (2, 4)\}$. Queremos ajustar el modelo $y = \theta x$ (sin término de sesgo para simplificar).
+La solución analítica (Máxima Verosimilitud) está dada por la ecuación normal: $\theta = (X^T X)^{-1} X^T y$.
+\begin{enumerate}
+    \item[a)] Construye la matriz de diseño $X$ (un vector columna en este caso) y el vector $y$.
+    \item[b)] Calcula manualmente $X^T X$, luego $(X^T X)^{-1}$.
+    \item[c)] Evalúa la ecuación completa y encuentra el valor óptimo de $\theta$. ¿Tiene sentido lógico la respuesta obtenida dado el dataset?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: Intuición sobre MAP y Regularización L2}
+La Estimación Máxima A Posteriori (MAP) añade una penalización a los pesos grandes. En términos matemáticos de regularización, se busca minimizar:
+\[ L_{Ridge} = \sum_{i=1}^N (y_i - \theta^T x_i)^2 + \lambda ||\theta||_2^2 \]
+\begin{enumerate}
+    \item[a)] Si el hiperparámetro de penalización es extremadamente grande ($\lambda \to \infty$), ¿hacia qué valor tenderán los pesos $\theta$?
+    \item[b)] \textbf{Contexto Probabilístico:} Un $\lambda$ alto equivale a un Prior Bayesiano muy estricto y de baja varianza. ¿Por qué forzar los pesos hacia cero ayuda a combatir el sobreajuste (Overfitting) en datasets con mucho ruido?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: Ingeniería de Características (Bases Polinomiales)}
+La ``Regresión Lineal'' debe ser lineal con respecto a los pesos $\theta$, \textbf{no} con respecto a la entrada $x$. Esto significa que podemos ajustar curvas (parábolas) usando regresión lineal.
+Queremos ajustar $y = \theta_0 + \theta_1 x + \theta_2 x^2$.
+\begin{enumerate}
+    \item[a)] Dado un punto de entrada escalar $x = 3$, ¿cómo se vería la fila correspondiente (feature vector) $\phi(x)$ en la matriz de diseño ampliada para que el producto interno $\theta^T \phi(x)$ genere nuestra ecuación parabólica?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 4: Codificación (Ecuaciones Normales)}
+Completa la función en Python para que calcule y retorne la predicción del modelo asumiendo que ya se calculó $\theta$ con regresión Ridge (L2).
+
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def predict_ridge(X_test: np.ndarray, theta_ridge: np.ndarray) -> np.ndarray:
+    """
+    Realiza la inferencia utilizando los pesos aprendidos.
+    """
+    # X_test tiene forma (N, D), theta_ridge tiene forma (D,)
+    
+    # Escribe la ecuacion vectorial de prediccion aqui
+    predicciones = None 
+    return predicciones
+\end{lstlisting}
+
+\end{document}

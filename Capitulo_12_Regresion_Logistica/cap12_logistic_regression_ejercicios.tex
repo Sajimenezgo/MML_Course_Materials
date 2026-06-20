@@ -1,0 +1,82 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 12}} \\[0.1cm]
+{\large \textit{Clasificación con Regresión Logística}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+La Regresión Logística es el clasificador binario fundamental. En estos ejercicios derivarás su comportamiento en las fronteras de decisión y entenderás la métrica de Cross-Entropy.
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: Aritmética de la Sigmoide y la Frontera}
+El modelo logístico predice la probabilidad $p(y=1|x) = \sigma(\theta^T x) = \frac{1}{1 + e^{-\theta^T x}}$.
+Asume un modelo en 2D entrenado con pesos $\theta_1 = 2, \theta_2 = -1$ y sesgo $\theta_0 = -3$.
+
+\begin{enumerate}
+    \item[a)] Evalúa manualmente el modelo para un punto de prueba $x = \begin{pmatrix} 2 \\ 1 \end{pmatrix}$. ¿Cuál es la probabilidad de que la clase sea 1?
+    \item[b)] ¿Qué tiene que valer el producto punto $\theta^T x$ para que la probabilidad sea exactamente $0.5$ (máxima incertidumbre)?
+    \item[c)] Usa tu respuesta de (b) para derivar la ecuación algebraica de la frontera de decisión (la línea en el plano $x_1, x_2$ que separa las clases).
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: Intuición sobre la Pérdida Cross-Entropy}
+Para un solo punto de datos $x_i$ con etiqueta verdadera $y_i = 1$, la función de costo log-loss se simplifica a $\mathcal{L} = -\log(p_i)$, donde $p_i$ es la predicción del modelo.
+
+\begin{enumerate}
+    \item[a)] Si el modelo hace una predicción perfecta ($p_i \approx 1$), ¿cuál es el valor de la pérdida $\mathcal{L}$?
+    \item[b)] Si el modelo está completa y arrogantemente equivocado (predice $p_i \approx 0$ cuando la realidad es $y_i = 1$), ¿hacia qué valor tiende matemáticamente la pérdida $\mathcal{L}$?
+    \item[c)] Compara esto con usar el Error Cuadrático Medio (MSE) para este mismo caso, $\mathcal{L}_{MSE} = (p_i - y_i)^2$. ¿Por qué Cross-Entropy penaliza mucho mejor los errores graves que el MSE?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: Descenso de Gradiente Logístico}
+En el Capítulo 12 vimos que el gradiente de la Cross-Entropy es $\nabla \mathcal{L} = X^T (p - y)$.
+Completa la siguiente función de actualización de pesos asumiendo que ya tienes una tasa de aprendizaje (learning rate) definida como `alpha`.
+
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def sigmoide(z):
+    return 1 / (1 + np.exp(-z))
+
+def paso_gradiente(X: np.ndarray, y: np.ndarray, theta: np.ndarray, alpha: float):
+    """ Realiza UN paso de Gradiente Descendente para Regresion Logistica """
+    
+    # Escribe el forward pass y la actualizacion de theta aqui
+    
+    return theta
+\end{lstlisting}
+
+\end{document}

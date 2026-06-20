@@ -1,0 +1,89 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 11}} \\[0.1cm]
+{\large \textit{Support Vector Machines (Máquinas de Vectores de Soporte)}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+Las SVM combinan geometría pura y la teoría de dualidad. Resuelve los siguientes ejercicios para afianzar el concepto de ``Margen'' y la poderosa magia de los Kernels.
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: Calculando el Margen Geométrico}
+Supongamos que en un espacio 2D, una SVM lineal encontró la frontera de decisión óptima dada por el vector de pesos $w = \begin{pmatrix} 3 \\ 4 \end{pmatrix}$ y el sesgo $b = -2$. La ecuación del plano separador es $3x_1 + 4x_2 - 2 = 0$.
+
+\begin{enumerate}
+    \item[a)] Recuerda que el tamaño total del margen de separación (distancia entre la línea límite positiva y negativa) está dado por $M = \frac{2}{||w||_2}$. Calcula numéricamente el tamaño del margen de este modelo.
+    \item[b)] Si multiplicamos el vector $w$ por 10 (haciéndolo $\begin{pmatrix} 30 \\ 40 \end{pmatrix}$) y $b$ por 10 ($b=-20$), la línea de frontera de decisión $30x_1 + 40x_2 - 20 = 0$ es geométricamente idéntica. ¿Qué le pasaría al margen calculado matemáticamente? ¿Por qué la optimización SVM restringe implícitamente $y_i (w^T x_i + b) \geq 1$ fijando la escala?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: Robustez (Vectores de Soporte)}
+Entrenas una SVM Lineal con Margen Duro en un dataset de 1,000,000 de puntos. Descubres que el algoritmo seleccionó exactamente a 3 puntos como Vectores de Soporte.
+\begin{enumerate}
+    \item[a)] Si eliminas 100,000 puntos aleatorios del dataset (siempre y cuando NO sean ninguno de esos 3 vectores de soporte) y re-entrenas el modelo desde cero, ¿cambiará la frontera de decisión? ¿Por qué?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: El Mapeo No Lineal (Intuición del Truco del Kernel)}
+Imagina un dataset en 1 dimensión (una simple recta).
+Puntos Azules: $x = -2$ y $x = 2$.
+Puntos Rojos: $x = -1$, $x = 0$, $x = 1$.
+Estos puntos no son linealmente separables (no puedes poner un solo punto en la recta que deje todos los azules a un lado y todos los rojos al otro).
+
+\begin{enumerate}
+    \item[a)] Propón una función de mapeo $\phi(x) = \begin{pmatrix} x \\ f(x) \end{pmatrix}$ que transforme estos datos a 2 dimensiones de tal forma que una simple línea horizontal pueda separar los puntos azules de los rojos. ¿Cuál sería esa línea horizontal?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 4: Scikit-Learn e Hiperparámetros}
+Ajusta un modelo SVM para capturar datos no lineales (círculos concéntricos) eligiendo el Kernel correcto.
+
+\begin{lstlisting}[language=Python]
+from sklearn.svm import SVC
+import numpy as np
+
+def entrenar_svm_no_lineal(X: np.ndarray, y: np.ndarray) -> SVC:
+    """
+    Entrena una SVM que pueda separar circulos concentricos usando scikit-learn.
+    """
+    # Define el clasificador con el Kernel adecuado
+    modelo = None 
+    # modelo.fit(X, y)
+    
+    return modelo
+\end{lstlisting}
+
+\end{document}

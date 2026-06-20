@@ -1,0 +1,190 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\usepackage{xcolor}
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+\usepackage{listings}
+
+\title[Matemáticas para ML: Álgebra Lineal]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 2: Álgebra Lineal}
+\author{Curso de Matemáticas para ML}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}
+\frametitle{¿Por qué Álgebra Lineal en Machine Learning?}
+¿Cómo organizarías matemáticamente los píxeles de una imagen o las películas que ve un usuario para que una computadora los procese?\\
+\vspace{0.3cm}
+\begin{itemize}
+    \item \textbf{Vectores y Matrices:} Contenedores nativos para los datos (perfiles de usuarios, datasets, imágenes).
+    \item \textbf{Transformaciones:} En ML, buscamos transformar el espacio geométrico de los datos para encontrar patrones (ej. capas ocultas en Redes Neuronales).
+    \item \textbf{Hoja de Ruta de hoy:} 
+    \begin{enumerate}
+        \item Sistemas de Ecuaciones y Matrices (2.1 - 2.2)
+        \item Resolución de Sistemas (2.3)
+        \item Espacios Vectoriales, Independencia, Bases y Rango (2.4 - 2.6)
+        \item Mapeos Lineales y Espacios Afines (2.7 - 2.8)
+    \end{enumerate}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Sistemas de Ecuaciones Lineales}
+Un sistema de $m$ ecuaciones lineales con $n$ incógnitas se puede escribir de forma compacta usando matrices y vectores:
+\begin{equation*}
+    Ax = b
+\end{equation*}
+Donde:
+\begin{itemize}
+    \item $A \in \mathbb{R}^{m \times n}$: Matriz de coeficientes.
+    \item $x \in \mathbb{R}^{n}$: Vector columna de incógnitas (parámetros que queremos aprender).
+    \item $b \in \mathbb{R}^{m}$: Vector columna de resultados observados.
+\end{itemize}
+\textbf{Conexión ML:} En regresión lineal simple, queremos encontrar $x$ (pesos) tal que nuestras características $A$ predigan el objetivo $b$.
+\end{frame}
+
+\begin{frame}
+\frametitle{Operaciones de Matrices: Multiplicación}
+\begin{columns}
+\begin{column}{0.6\textwidth}
+Dadas dos matrices $A \in \mathbb{R}^{m \times n}$ y $B \in \mathbb{R}^{n \times k}$, su producto $C = AB \in \mathbb{R}^{m \times k}$ se define como:
+\begin{equation*}
+    c_{ij} = \sum_{l=1}^{n} a_{il}b_{lj}
+\end{equation*}
+\textbf{Intuición Geométrica:} La multiplicación de matrices representa la composición de transformaciones lineales. En una red neuronal, $W x$ transforma el espacio de los datos para intentar separarlos.
+\end{column}
+\begin{column}{0.4\textwidth}
+\centering
+\includegraphics[width=0.9\linewidth]{matrix_transformation.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Paso a Paso: Multiplicación de Matrices}
+\begin{exampleblock}{Cálculo en la Práctica}
+Sean $A \in \mathbb{R}^{2 \times 2}$ y $x \in \mathbb{R}^{2 \times 1}$:
+\[
+A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}, \quad x = \begin{pmatrix} 5 \\ 6 \end{pmatrix}
+\]
+El producto $Ax$ es una combinación lineal de las columnas de $A$:
+\[
+Ax = \begin{pmatrix} 1(5) + 2(6) \\ 3(5) + 4(6) \end{pmatrix} = \begin{pmatrix} 5 + 12 \\ 15 + 24 \end{pmatrix} = \begin{pmatrix} 17 \\ 39 \end{pmatrix}
+\]
+\end{exampleblock}
+\textbf{Código:} En Python (NumPy), esto se ejecuta de forma altamente optimizada bajo el capó mediante el operador `@`: \texttt{y = A @ x}.
+\end{frame}
+
+\begin{frame}
+\frametitle{Matriz Inversa}
+Una matriz cuadrada $A \in \mathbb{R}^{n \times n}$ es \textbf{invertible} (no singular) si existe $A^{-1}$ tal que:
+\begin{equation*}
+    A A^{-1} = A^{-1} A = I_n
+\end{equation*}
+\textbf{Intuición Geométrica:} Si la matriz $A$ aplica una transformación geométrica (estirar, rotar, sesgar), la inversa $A^{-1}$ es la operación exacta que ``deshace'' esa transformación para volver al estado original.\\
+\vspace{0.3cm}
+Si $A$ es invertible, el sistema $Ax = b$ tiene una solución analítica única: $x = A^{-1}b$.
+\begin{alertblock}{Ojo en Machine Learning}
+Invertir matrices grandes es computacionalmente muy costoso $O(n^3)$ y propenso a inestabilidad. Por eso en ML solemos usar métodos iterativos (como \textit{Gradient Descent}) en lugar de invertir la matriz explícitamente.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[2.3] Resolución de Sistemas: Eliminación Gaussiana}
+En lugar de invertir $A$ analíticamente ($x = A^{-1}b$), podemos usar algoritmos como la \textbf{Eliminación Gaussiana} para transformar la matriz aumentada $[A | b]$ en su forma escalonada.
+\begin{itemize}
+    \item \textbf{Intuición:} Proceso sistemático para simplificar variables restando ecuaciones entre sí hasta que las soluciones se revelan trivialmente.
+    \item \textbf{Ventaja:} Computacionalmente más estable y directo para resolver $Ax=b$ sin calcular explícitamente $A^{-1}$.
+\end{itemize}
+\textbf{Conexión ML:} Aunque Deep Learning usa Gradiente Descendente para billones de parámetros, los métodos directos exactos (como factorizaciones LU o Cholesky, derivadas de Gauss) son intensamente utilizados en Procesos Gaussianos y optimización convexa.
+\end{frame}
+
+\begin{frame}
+\frametitle{Paso a Paso: Eliminación Gaussiana}
+\begin{exampleblock}{Transformando la Matriz Aumentada}
+Dado el sistema $x + 2y = 5$ y $3x + 4y = 11$, su matriz aumentada es:
+\[
+\begin{pmatrix} 1 & 2 & | & 5 \\ 3 & 4 & | & 11 \end{pmatrix}
+\]
+Restamos 3 veces la Fila 1 a la Fila 2 ($R_2 \leftarrow R_2 - 3R_1$):
+\[
+\begin{pmatrix} 1 & 2 & | & 5 \\ 0 & -2 & | & -4 \end{pmatrix}
+\]
+Al resolver hacia atrás: $-2y = -4 \Rightarrow y = 2$, y sustituyendo $x + 2(2) = 5 \Rightarrow x = 1$.
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{Independencia Lineal y Espacios Vectoriales}
+\begin{block}{Definición Formal}
+Un conjunto de vectores es \textbf{linealmente independiente} si ninguno de ellos puede ser escrito como una combinación lineal de los demás.
+\end{block}
+\textbf{Analogía Visual:} Dos vectores dependientes viven en la misma línea (colapsan en 1D). Tres vectores dependientes viven en un plano 2D, perdiendo la capacidad de explorar el espacio 3D real.\\
+\vspace{0.3cm}
+\textbf{Conexión ML:} Si tus \textit{features} (columnas de datos) son linealmente dependientes (colinealidad perfecta), tienes redundancia pura de información. Esto causa que tu modelo colapse matemáticamente (ej. $X^T X$ se vuelve no invertible), arruinando la Regresión Lineal tradicional.
+\end{frame}
+
+\begin{frame}
+\frametitle{[2.6] Bases y Rango}
+\begin{block}{Base}
+Un conjunto de vectores forma una \textbf{base} para un espacio si:
+1) Son linealmente independientes. 2) Generan todo el espacio (cualquier vector puede escribirse como su combinación).
+\end{block}
+El \textbf{Rango} ($\text{rk}(A)$) de una matriz es la dimensión del espacio generado por sus columnas (el número máximo de columnas linealmente independientes).\\
+\vspace{0.3cm}
+\textbf{Conexión ML:} El objetivo de PCA es descubrir una \textit{nueva base} ortogonal para tus datos donde los ejes estén ordenados por varianza. Si el rango original es mucho menor que las variables, puedes reducir la dimensionalidad drásticamente sin perder información.
+\end{frame}
+
+\begin{frame}
+\frametitle{[2.7] Mapeos Lineales (Transformaciones)}
+Un mapeo $\Phi: V \to W$ es lineal si preserva la suma de vectores y la multiplicación por escalares:
+\[ \Phi(\lambda x + \mu y) = \lambda \Phi(x) + \mu \Phi(y) \]
+\textbf{Intuición Visual:} Los mapeos lineales mantienen las líneas rectas como líneas rectas y el origen $(0,0)$ fijo en su lugar. Toda transformación lineal finita puede representarse multiplicando por una matriz $A$.
+\end{frame}
+
+\begin{frame}
+\frametitle{[2.8] Espacios Afines}
+Un \textbf{Espacio Afín} es un espacio donde ``olvidamos'' el origen. Una transformación afín incluye una transformación lineal más un vector de traslación $b$:
+\[ f(x) = Ax + b \]
+\begin{alertblock}{Conexión ML Clave}
+Las famosas capas densas (\textit{Fully Connected Layers}) de las Redes Neuronales son, por definición matemática estricta, \textbf{transformaciones afines}, no transformaciones lineales puras. El término constante $b$ (bias/sesgo) desplaza el origen para permitir que el modelo no esté forzado a pasar siempre por el cero, ajustándose mejor a los datos reales.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: Capa Afín (Type Hints)}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import numpy as np
+
+def affine_layer(x: np.ndarray, W: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Aplica una transformacion afin (Capa Densa en Redes Neuronales).''"``
+    return W @ x + b
+\end{lstlisting}
+\textbf{Nota:} El operador \texttt{@} realiza la multiplicación matricial. El vector \texttt{b} se suma por \textit{broadcasting}, desplazando la transformación lineal para convertirla en afín.
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión}
+\begin{itemize}
+    \item El álgebra lineal no es solo manipular números; es manipular el \textbf{espacio geométrico} donde viven nuestros datos.
+    \item Comprender conceptos como dependencia lineal e inversa nos ayuda a diagnosticar por qué un modelo falla (ej. *collinearity*, explosión de gradientes).
+    \item \textbf{Próximo paso:} Veremos Geometría Analítica para entender cómo medir ''distancias`` y ''similitudes" en este espacio multidimensional.
+\end{itemize}
+\end{frame}
+
+\end{document}

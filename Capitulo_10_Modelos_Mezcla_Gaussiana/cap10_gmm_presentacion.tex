@@ -1,0 +1,106 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: GMM]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 10: Estimación de Densidad con Mezcla de Gaussianas (GMM)}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{El Límite de una Sola Gaussiana}
+En el Capítulo 6 vimos la hermosa campana de la distribución Gaussiana.
+¿Pero qué pasa si nuestros datos tienen \textbf{dos agrupaciones} distintas (ej. estaturas de hombres y estaturas de mujeres mezcladas)?
+\vspace{0.3cm}
+\begin{itemize}
+    \item Si ajustamos una sola Gaussiana, el modelo pondrá el centro en el medio (donde no hay nadie) y se expandirá artificialmente para cubrir ambos grupos.
+    \item \textbf{Solución:} Construir una distribución multimodal usando una suma ponderada (Mezcla) de múltiples Gaussianas.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[10.1] Modelos de Mezcla Gaussiana (GMM)}
+Un GMM asume que los datos fueron generados por $K$ Gaussianas diferentes ocultas.
+La densidad de probabilidad total de un punto $x$ es:
+\[ p(x) = \sum_{k=1}^K \pi_k \mathcal{N}(x \mid \mu_k, \Sigma_k) \]
+
+\begin{itemize}
+    \item $\mu_k, \Sigma_k$: El centro y la forma de la Gaussiana $k$.
+    \item $\pi_k$: El ``peso'' o probabilidad de que un punto provenga de la Gaussiana $k$ (donde $\sum \pi_k = 1$).
+\end{itemize}
+\vspace{0.5cm}
+
+\textbf{El problema:} Solo vemos los puntos $x$. No sabemos a qué cluster $k$ pertenece cada punto, ni conocemos los parámetros $\mu_k, \Sigma_k$. ¡Es el problema del huevo y la gallina!
+\end{frame}
+
+\begin{frame}
+\frametitle{[10.2] Variables Latentes (El concepto Oculto)}
+En ML, cuando hay una pieza de información que \textit{existe conceptualmente} pero no está en nuestro dataset, la llamamos \textbf{Variable Latente} ($z$).
+
+En GMM, la variable latente $z_n \in \{1, \dots, K\}$ nos dice ``quién es el padre'' del punto $x_n$.
+Como no observamos $z_n$, usamos el Teorema de Bayes para calcular la probabilidad de que un punto pertenezca al cluster $k$, dado el punto:
+\[ \gamma(z_{nk}) = p(z_k=1 \mid x_n) = \frac{\pi_k \mathcal{N}(x_n \mid \mu_k, \Sigma_k)}{\sum_{j} \pi_j \mathcal{N}(x_n \mid \mu_j, \Sigma_j)} \]
+A esta probabilidad se le conoce como \textbf{Responsabilidad} (qué tanta responsabilidad toma el cluster $k$ sobre el punto $x_n$).
+\end{frame}
+
+\begin{frame}
+\frametitle{[10.3] El Algoritmo Expectation-Maximization (EM)}
+Para entrenar un GMM (encontrar los parámetros óptimos), iteramos mágicamente entre dos pasos:
+
+\begin{block}{Paso E (Expectation)}
+Asumimos que nuestros parámetros actuales ($\mu, \Sigma, \pi$) son correctos. Usando Bayes, calculamos las \textbf{responsabilidades} $\gamma(z_{nk})$ de cada cluster para cada punto. ¡Hacemos un clustering probabilístico o ``soft-clustering''!
+\end{block}
+
+\begin{block}{Paso M (Maximization)}
+Asumimos que las asignaciones (responsabilidades) del paso E son fijas. Ahora re-calculamos los parámetros:
+- $\mu_k^{nuevo}$ es simplemente el promedio ponderado de todos los puntos asignados a él.
+- $\Sigma_k^{nuevo}$ es la matriz de covarianza ponderada.
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Intuición del EM (Descenso Coordinado)}
+El algoritmo EM garantiza matemáticamente que la verosimilitud de los datos nunca disminuye. Es un tipo de optimización de Descenso Coordinado.
+
+\begin{alertblock}{K-Means vs GMM}
+El popular algoritmo K-Means es en realidad un \textbf{caso especial extremo} de GMM. 
+En K-Means:
+1) Las matrices de covarianza $\Sigma$ son esféricas y minúsculas ($\sigma^2 \to 0$).
+2) En vez de ``soft-clustering'' (responsabilidades tipo 80\% / 20\%), hace un ``hard-clustering'' (100\% / 0\%).
+\end{alertblock}
+Por tanto, GMM es más expresivo: permite clusters elípticos, superpuestos y cuantifica la incertidumbre de la asignación.
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 10}
+\begin{itemize}
+    \item Los \textbf{Modelos de Mezcla Gaussiana (GMM)} resuelven la limitación de distribuciones unimodales simples.
+    \item Introducen el concepto revolucionario de las \textbf{Variables Latentes}.
+    \item El algoritmo \textbf{Expectation-Maximization (EM)} es un hito de la inferencia probabilística iterativa.
+    \item El Clustering es esencialmente un subproducto del esfuerzo por entender qué Gaussiana generó la data.
+\end{itemize}
+\end{frame}
+
+\end{document}

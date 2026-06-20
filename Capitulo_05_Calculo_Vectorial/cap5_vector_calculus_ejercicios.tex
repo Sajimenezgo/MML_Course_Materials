@@ -1,0 +1,96 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 5}} \\[0.1cm]
+{\large \textit{Cálculo Vectorial}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+Resuelve los siguientes problemas analíticos para dominar el cálculo de gradientes. Las Redes Neuronales se entrenan guiando sus pesos matemáticamente en contra del gradiente para reducir el error. Este cuaderno entrena tu intuición sobre esa ``fuerza'' direccional.
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: Derivadas Parciales de una Función de Costo}
+Imagina una función de error simplificada que depende de dos pesos $w_1$ y $w_2$:
+\[ J(w_1, w_2) = 3w_1^2 + 2w_1 w_2 + w_2^2 - 5w_1 + 7 \]
+\begin{enumerate}
+    \item[a)] Calcula la derivada parcial respecto a $w_1$, es decir $\frac{\partial J}{\partial w_1}$.
+    \item[b)] Calcula la derivada parcial respecto a $w_2$, es decir $\frac{\partial J}{\partial w_2}$.
+    \item[c)] Evalúa ambas derivadas en el punto $(w_1=0, w_2=0)$. Si este fuera tu modelo inicial, ¿el error tendería a subir o bajar si aumentamos ligeramente $w_1$?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: El Vector Gradiente}
+Considera la función escalar $f(x, y) = e^x \sin(y)$.
+\begin{enumerate}
+    \item[a)] Construye el vector gradiente $\nabla f(x, y)$.
+    \item[b)] Evalúa el gradiente en el punto $(x=0, y=\frac{\pi}{2})$.
+    \item[c)] \textbf{Contexto ML:} Geométricamente, ¿qué nos dice exactamente la dirección apuntada por este vector $(1, 0)^T$ evaluado en ese punto?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: La Matriz Jacobiana}
+Sea la función con salida vectorial $g: \mathbb{R}^2 \to \mathbb{R}^2$, definida como:
+\[ g(x, y) = \begin{bmatrix} x^2 y \\ 5x + \cos(y) \end{bmatrix} \]
+\begin{enumerate}
+    \item[a)] Construye la matriz Jacobiana $J_g$. Recuerda que cada fila de la matriz corresponde al gradiente de cada componente de la función de salida.
+    \item[b)] Evalúa la matriz Jacobiana en el punto $(x=1, y=0)$.
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 4: Regla de la Cadena (El Alma de Backprop)}
+Supón dos funciones simples $f(x) = 2x$ y $g(u) = u^2$. Queremos la derivada de la función compuesta $h(x) = g(f(x))$.
+\begin{enumerate}
+    \item[a)] Aplica la regla de la cadena $\frac{dh}{dx} = \frac{dg}{du} \cdot \frac{du}{dx}$ para encontrar la derivada.
+    \item[b)] \textbf{Contexto ML:} En una Red Neuronal profunda, $f(x)$ podría ser la primera capa y $g(u)$ la segunda. ¿Por qué es más eficiente computacionalmente calcular estas derivadas desde el final (salida $g$) hacia el inicio (entrada $f$)?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 5: Diferenciación Automática con PyTorch}
+Escribe un script utilizando PyTorch que calcule automáticamente el gradiente de la función $f(x, y) = x^2 y + y^3$ evaluada en el punto $x=2, y=3$. Usa Type Hints.
+
+\begin{lstlisting}[language=Python]
+import torch
+
+def auto_gradient_evaluation() -> tuple[float, float]:
+    """
+    Evalua y retorna las derivadas parciales (df/dx, df/dy) 
+    en el punto x=2, y=3 utilizando tensores con requires_grad=True.
+    """
+    # Escribe tu codigo aqui
+    pass
+\end{lstlisting}
+
+\end{document}

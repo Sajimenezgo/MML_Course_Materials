@@ -1,0 +1,118 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: Modelos Lineales]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 8: Cuando los Modelos conocen a los Datos (Modelos Lineales)}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{De las Matemáticas Puras a la Inteligencia Artificial}
+Hasta ahora hemos estudiado las piezas: Álgebra, Cálculo, Probabilidad y Optimización.
+\vspace{0.3cm}
+\begin{itemize}
+    \item \textbf{El Ensamblaje:} En este capítulo unimos todas las piezas. Los \textbf{Modelos Lineales} (Regresión Lineal) son el ``Hello World'' del Machine Learning, pero encierran todo el rigor matemático necesario para entender el Deep Learning.
+    \item \textbf{El Paradigma:} No buscamos simplemente trazar una línea, buscamos modelar la \textbf{incertidumbre} de los datos.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[8.1] Regresión Lineal: Perspectiva Probabilística}
+Tradicionalmente, la regresión lineal busca una línea $y = \theta^T x$ minimizando el error cuadrático. En ML, usamos una perspectiva más poderosa: \textbf{El Ruido Gaussiano}.
+
+Asumimos que nuestras observaciones $y$ provienen de una función lineal perfecta, pero corrompida por ruido aleatorio distribuido normalmente:
+\[ y = \theta^T x + \epsilon, \quad \epsilon \sim \mathcal{N}(0, \sigma^2) \]
+
+Lo que significa que la probabilidad de observar $y$ dado $x$ y los pesos $\theta$ es:
+\[ p(y \mid x, \theta) = \mathcal{N}(y \mid \theta^T x, \sigma^2) \]
+\end{frame}
+
+\begin{frame}
+\frametitle{[8.2] Estimación de Máxima Verosimilitud (MLE)}
+¿Cómo encontramos los mejores pesos $\theta$?
+Usamos \textbf{Maximum Likelihood Estimation (MLE)}: Encontramos los $\theta$ que hacen que los datos que \textit{ya observamos} sean lo más probables posible.
+
+\begin{block}{Conexión Mágica MLE = Mínimos Cuadrados}
+Si maximizamos la verosimilitud de una distribución Gaussiana, matemáticamente equivale a minimizar la \textbf{Suma de Errores Cuadráticos (MSE)}.
+\[ \text{MLE Gaussiano} \iff \min_{\theta} \sum_{i} (y_i - \theta^T x_i)^2 \]
+¡El famoso Mínimos Cuadrados no es arbitrario, nace naturalmente de asumir ruido Gaussiano!
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{[8.3] Estimación Máxima A Posteriori (MAP) y Regularización}
+¿Qué pasa si tenemos muy pocos datos? El modelo memorizará el ruido (Overfitting).
+La solución bayesiana es introducir un \textbf{Prior} sobre los pesos $p(\theta)$.
+
+Usando Bayes: $p(\theta \mid \text{Datos}) \propto p(\text{Datos} \mid \theta) p(\theta)$.
+
+\begin{exampleblock}{Conexión MAP = Regularización Ridge}
+Si asumimos un prior Gaussiano en los pesos $\theta \sim \mathcal{N}(0, \lambda^{-1} I)$ (es decir, creemos antes de empezar que los pesos deben ser pequeños), el proceso MAP es idéntico a la \textbf{Regularización Ridge} ($L_2$ penalty).
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{[8.4] Regresión Lineal Bayesiana Completa}
+En MAP solo obtenemos un valor puntual (el mejor $\theta$). En \textbf{Bayesian Linear Regression}, en lugar de buscar ``la mejor línea'', calculamos la distribución de probabilidad completa de \textbf{todas las líneas posibles}.
+
+\textbf{Paso a paso conceptual:}
+1. \textbf{Prior:} Inicialmente, creemos que cualquier línea con pendiente cercana a cero es posible.
+2. \textbf{Datos:} Vemos un punto de datos. Ahora un abanico de líneas que pasan por ese punto son posibles.
+3. \textbf{Posterior:} Vemos un segundo punto. La incertidumbre colapsa drásticamente, pero aún queda una ``campana'' de incertidumbre alrededor de la línea óptima.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: Solución Analítica vs SGD}
+Dado que el problema cuadrático es convexo, la Regresión Lineal tiene una \textbf{solución cerrada exacta} usando la pseudo-inversa.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import numpy as np
+
+def regresion_lineal_exacta(X: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Solucion analitica: theta = (X^T X)^{-1} X^T y"""
+    # X debe incluir una columna de 1s para el sesgo (bias)
+    X_t_X = X.T @ X
+    inversa = np.linalg.inv(X_t_X)
+    theta = inversa @ X.T @ y
+    return theta
+
+# Nota de ingenieria: Computar (X^T X)^{-1} cuesta O(D^3) en tiempo.
+# Por eso, para Big Data (millones de dimensiones), preferimos usar
+# el algoritmo iterativo de Gradiente Descendente (SGD).
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 8}
+\begin{itemize}
+    \item La \textbf{Regresión Lineal} es profunda cuando se mira con lentes probabilísticos.
+    \item \textbf{MLE} explica el porqué usamos el Error Cuadrático Medio.
+    \item \textbf{MAP} explica la regularización Ridge de forma natural.
+    \item Entender este modelo simple es crucial, porque las Redes Neuronales no son más que múltiples Modelos Lineales apilados con activaciones no lineales.
+\end{itemize}
+\end{frame}
+
+\end{document}

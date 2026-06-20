@@ -1,0 +1,87 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 7}} \\[0.1cm]
+{\large \textit{Optimización Continua}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+Resuelve los siguientes ejercicios de optimización. Estas matemáticas son literalmente el proceso de ``aprendizaje'' en la Inteligencia Artificial. Sin optimización, un modelo es solo una red estática de pesos aleatorios; con optimización, se convierte en un sistema inteligente.
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: Descenso del Gradiente a Mano}
+Dada la función de costo (Loss) $L(w) = w^2 - 4w + 4$. Empezamos con una suposición inicial de peso $w_0 = 5.0$.
+\begin{enumerate}
+    \item[a)] Encuentra la derivada $\frac{dL}{dw}$.
+    \item[b)] Realiza \textbf{dos pasos} de descenso del gradiente usando una Tasa de Aprendizaje (Learning Rate) $\alpha = 0.1$. Es decir, calcula $w_1$ y luego $w_2$.
+    \item[c)] ¿Hacia qué valor se está acercando $w$? Verifica analíticamente igualando la derivada a cero para encontrar el mínimo global.
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: El Peligro del Learning Rate}
+Toma la misma función $L(w)$ y el mismo punto de partida $w_0 = 5.0$, pero ahora usa un Learning Rate desproporcionado $\alpha = 1.1$.
+\begin{enumerate}
+    \item[a)] Realiza \textbf{un paso} de descenso del gradiente para encontrar $w_1$.
+    \item[b)] Calcula el error en el paso 0 ($L(5.0)$) y compáralo con el error en el paso 1 ($L(w_1)$). ¿El error bajó o subió? Explica geométricamente qué le pasó a nuestro ``excursionista ciego''.
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: Optimización Restringida (Lagrange)}
+Queremos encontrar el punto máximo de la función $f(x,y) = xy$, sujeto a la restricción circular $x^2 + y^2 = 1$ (solo podemos movernos por el borde de ese círculo).
+\begin{enumerate}
+    \item[a)] Escribe el Lagrangiano $\mathcal{L}(x, y, \lambda) = f(x,y) - \lambda (g(x,y))$. (Nota: $g(x,y) = x^2 + y^2 - 1$).
+    \item[b)] Encuentra las tres ecuaciones necesarias igualando a cero las derivadas parciales de $\mathcal{L}$ respecto a $x$, $y$, y $\lambda$. (No es necesario que resuelvas el sistema complejo, solo plantea las ecuaciones).
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 4: SGD vs Adam en PyTorch}
+Escribe un pequeño script usando PyTorch donde definas un parámetro $w$, y muestres cómo inicializarías los optimizadores SGD y Adam para ese parámetro con un learning rate de 0.01.
+
+\begin{lstlisting}[language=Python]
+import torch
+
+def configure_optimizers():
+    """
+    Crea dos optimizadores distintos para un mismo tensor w.
+    """
+    w_sgd = torch.tensor([5.0], requires_grad=True)
+    w_adam = torch.tensor([5.0], requires_grad=True)
+    
+    # Escribe aqui la instanciacion de torch.optim.SGD y torch.optim.Adam
+    
+    return None
+\end{lstlisting}
+
+\end{document}

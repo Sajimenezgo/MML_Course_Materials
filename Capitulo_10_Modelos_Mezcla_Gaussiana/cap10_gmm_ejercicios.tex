@@ -1,0 +1,92 @@
+% !TEX TS-program = xelatex
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\geometry{top=2.5cm, bottom=2.5cm, left=3cm, right=3cm}
+
+\definecolor{myblue}{HTML}{0001ED}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{myblue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    frame=single,
+    breaklines=true
+}
+
+\begin{document}
+
+{\titlefont \Large \color{myblue} Matemáticas para Machine Learning} \\[0.2cm]
+{\titlefont \huge \textbf{Cuaderno de Ejercicios: Capítulo 10}} \\[0.1cm]
+{\large \textit{Estimación de Densidad con GMM}}
+\vspace{0.5cm}
+\hrule
+\vspace{0.8cm}
+
+\section*{Instrucciones}
+Los Modelos de Mezcla Gaussiana (GMM) introducen la inferencia iterativa. Resuelve los siguientes ejercicios para afianzar la lógica del algoritmo Expectation-Maximization (EM).
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 1: Responsabilidad (Soft Clustering)}
+Supón un GMM 1D con dos Gaussianas ($K=2$):
+- Gaussiana 1: $\mu_1 = 0$, $\sigma_1^2 = 1$, Peso $\pi_1 = 0.5$
+- Gaussiana 2: $\mu_2 = 4$, $\sigma_2^2 = 1$, Peso $\pi_2 = 0.5$
+
+Dado un nuevo punto de dato $x = 2$ (exactamente en el medio):
+\begin{enumerate}
+    \item[a)] Evalúa intuitivamente, ¿qué Gaussiana tiene mayor ``responsabilidad'' sobre el punto $x=2$?
+    \item[b)] Usando la fórmula de responsabilidad (Paso E de EM), calcula el valor exacto de $\gamma(z_1)$ y $\gamma(z_2)$. Recordatorio: $\gamma(z_k) = \frac{\pi_k \mathcal{N}(x \mid \mu_k, \sigma_k)}{\sum_j \pi_j \mathcal{N}(x \mid \mu_j, \sigma_j)}$.
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 2: El Paso M (Maximization)}
+Tras realizar el Paso E en un dataset, obtenemos que la Gaussiana 1 tiene las siguientes responsabilidades sobre 3 puntos:
+- Para $x_1 = -1$, $\gamma_1 = 0.9$
+- Para $x_2 = 0$, $\gamma_1 = 0.8$
+- Para $x_3 = 5$, $\gamma_1 = 0.1$
+
+\begin{enumerate}
+    \item[a)] Calcula la nueva media ponderada $\mu_1^{nuevo}$ para el siguiente Paso M. La fórmula es $\mu_k = \frac{\sum_n \gamma_{nk} x_n}{\sum_n \gamma_{nk}}$.
+    \item[b)] Explica cómo el punto $x_3 = 5$, a pesar de ser un ``outlier'' muy lejano para la Gaussiana 1, apenas afecta su nueva media gracias al concepto de responsabilidad.
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 3: GMM vs K-Means}
+El algoritmo K-Means asigna cada punto al centroide más cercano (distancia Euclidiana).
+\begin{enumerate}
+    \item[a)] Si tenemos dos clústeres donde uno está muy disperso (alta varianza) y otro muy concentrado (baja varianza), ¿por qué K-Means fallará miserablemente en clasificarlos correctamente en los bordes, mientras que GMM tendrá éxito?
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\subsection*{Ejercicio 4: Scikit-Learn (GMM)}
+Completa la función en Python para que ajuste un `GaussianMixture` de `scikit-learn` a un dataset bidimensional `X` asumiendo 3 componentes.
+
+\begin{lstlisting}[language=Python]
+from sklearn.mixture import GaussianMixture
+import numpy as np
+
+def entrenar_gmm(X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Entrena un GMM con 3 componentes y retorna los centros (medias) 
+    y las matrices de covarianza.
+    """
+    # Escribe tu codigo aqui
+    
+    return None, None
+\end{lstlisting}
+
+\end{document}

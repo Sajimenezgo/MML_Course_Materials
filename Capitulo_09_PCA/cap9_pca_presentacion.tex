@@ -1,0 +1,113 @@
+% !TEX TS-program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fontspec}
+
+\definecolor{myblue}{HTML}{0001ED}
+\usetheme[color=myblue]{wildcat}
+\usefonttheme{serif}
+\setmainfont{Anthropic Serif Text}
+\newfontfamily\titlefont{Anthropic Serif Display}[UprightFont=* Semibold, ItalicFont=* Semibold Italic]
+\setbeamerfont{title}{family=\titlefont}
+\setbeamerfont{frametitle}{family=\titlefont}
+\setbeamerfont{block title}{family=\titlefont}
+
+\title[Matemáticas para ML: PCA]{Fundamentos Matemáticos para Machine Learning}
+\subtitle{Capítulo 9: Reducción de Dimensionalidad con PCA}
+\author{Agente Experto en MML}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{La Maldición de la Dimensionalidad}
+En ML, a menudo trabajamos con datos en miles de dimensiones (ej. una imagen de 100x100 píxeles vive en $\mathbb{R}^{10000}$).
+\vspace{0.3cm}
+\begin{itemize}
+    \item Procesar esto es lento (computacionalmente costoso).
+    \item El espacio se vuelve inmensamente ``vacío'' y los modelos tienden a sobreajustarse.
+    \item \textbf{Solución:} Proyectar los datos a un subespacio de menor dimensión sin perder la estructura fundamental. El algoritmo rey para esto es \textbf{PCA (Principal Component Analysis)}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[9.2] PCA: La Perspectiva de Varianza Máxima}
+Imagina una nube de puntos 2D en forma de cigarro, inclinada. Si debemos colapsar esto a 1D (una línea), ¿qué línea elegimos?
+
+\begin{block}{El Principio de Varianza Máxima}
+Queremos encontrar una dirección (un vector $u$) tal que, al proyectar todos los puntos sobre él, los puntos queden lo más esparcidos posible. Alta varianza = Alta información.
+Si colapsamos la nube de cigarros a lo ancho, todos los puntos caen en el mismo lugar y perdemos la información. Queremos colapsarla a lo largo.
+\end{block}
+
+Matemáticamente, buscamos maximizar $u^T S u$, donde $S$ es la \textbf{Matriz de Covarianza} de los datos, sujeto a $||u||^2 = 1$.
+\end{frame}
+
+\begin{frame}
+\frametitle{[9.3] PCA: La Perspectiva de Proyección}
+Alternativamente, ¿cuál es la mejor aproximación de menor dimensión a nuestros datos?
+\begin{itemize}
+    \item Buscamos un subespacio tal que, al ``devolver'' los puntos a la dimensión original, el error de reconstrucción sea mínimo.
+    \item \textbf{Mágico:} Resulta que minimizar el error de proyección es matemáticamente idéntico a maximizar la varianza. Las dos perspectivas conducen a la misma respuesta exacta.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{[9.4] La Solución Algebraica (Vectores Propios)}
+Para maximizar la varianza sujeta a la norma unitaria, usamos Multiplicadores de Lagrange (como vimos en el Capítulo 7).
+El lagrangiano derivado nos lleva a la ecuación:
+\[ S u = \lambda u \]
+
+\begin{alertblock}{¡Los Eigenvalores atacan de nuevo!}
+La dirección de máxima varianza $u$ (el Primer Componente Principal) es simplemente el \textbf{Vector Propio} dominante de la matriz de covarianza empírica $S$. La varianza capturada en esa dirección es exactamente su \textbf{Valor Propio} $\lambda$.
+\end{alertblock}
+Para $K$ dimensiones, simplemente tomamos los $K$ vectores propios con los valores propios más grandes.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Código ML: PCA de cero}
+No necesitamos complejas librerías para PCA, es pura álgebra lineal.
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{myblue}]
+import numpy as np
+
+def aplicar_pca(X: np.ndarray, num_componentes: int) -> np.ndarray:
+    # 1. Centrar los datos (Media cero)
+    X_centrado = X - np.mean(X, axis=0)
+    
+    # 2. Calcular matriz de Covarianza
+    S = np.cov(X_centrado, rowvar=False)
+    
+    # 3. Calcular Valores y Vectores Propios
+    valores_propios, vectores_propios = np.linalg.eigh(S)
+    
+    # 4. Ordenar descendente y elegir los Top K
+    indices = np.argsort(valores_propios)[::-1]
+    vectores_k = vectores_propios[:, indices[:num_componentes]]
+    
+    # 5. Proyectar los datos!
+    X_proyectado = X_centrado @ vectores_k
+    return X_proyectado
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusión del Capítulo 9}
+\begin{itemize}
+    \item \textbf{PCA} es el algoritmo fundamental de reducción de dimensionalidad y aprendizaje no supervisado.
+    \item Funciona encontrando los ejes (vectores propios) donde los datos tienen más varianza empírica.
+    \item Es un excelente paso de pre-procesamiento para acelerar otros modelos de Machine Learning (como redes neuronales) y eliminar el ruido.
+    \item \textit{Nota:} PCA asume que la estructura importante es lineal. Para estructuras ``enrolladas'', se usan versiones no lineales como t-SNE o Autoencoders.
+\end{itemize}
+\end{frame}
+
+\end{document}
